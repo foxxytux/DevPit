@@ -26,6 +26,9 @@ export interface EditorTab {
   isDirty: boolean;
   isRemote: boolean;
   remoteHost?: string;
+  openedAt?: string;
+  lastViewedAt?: string;
+  accessCount?: number;
 }
 
 export interface FileBrowserState {

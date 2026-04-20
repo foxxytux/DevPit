@@ -50,6 +50,10 @@ function getPaneTitle(paneId: EditorPaneId) {
   return paneId === "primary" ? "Primary" : "Secondary";
 }
 
+function tabRank(tab: { accessCount?: number; lastViewedAt?: string; openedAt?: string }) {
+  return (tab.accessCount ?? 0) * 1_000_000 + Date.parse(tab.lastViewedAt ?? tab.openedAt ?? "1970-01-01T00:00:00.000Z");
+}
+
 function EditorPaneView({ paneId }: { paneId: EditorPaneId }) {
   const {
     tabs,
@@ -76,6 +80,7 @@ function EditorPaneView({ paneId }: { paneId: EditorPaneId }) {
 
   const paneTabId = splitViewEnabled && paneId === "secondary" ? secondaryPaneTabId : primaryPaneTabId;
   const activeTab = tabs.find((tab) => tab.id === paneTabId) ?? null;
+  const orderedTabs = [...tabs].sort((left, right) => tabRank(right) - tabRank(left));
 
   const save = useCallback(async (pathOverride?: string) => {
     if (!activeTab) return;
@@ -160,37 +165,45 @@ function EditorPaneView({ paneId }: { paneId: EditorPaneId }) {
   }, [activeTab?.content, activeTab?.path]);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col bg-[#0d0f12]">
-      <div className="flex h-8 items-center justify-between gap-2 border-b border-[#1e2530] bg-[#0a0c0f] px-3 shrink-0">
+    <div className="flex h-full min-h-0 flex-1 flex-col bg-[var(--vp-bg)]">
+      <div className="flex h-9 items-center justify-between gap-2 border-b border-[var(--vp-border)] bg-[var(--vp-titlebar)] px-2 shrink-0">
         <div className="flex min-w-0 items-center gap-2 overflow-x-auto">
-          <span className="rounded border border-[#1e2530] bg-[#131619] px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-[#4a5568]">
+          <span className="rounded border border-[var(--vp-border)] bg-[var(--vp-surface)] px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-[var(--vp-text-muted)]">
             {getPaneTitle(paneId)}
           </span>
-          <div className="flex min-w-0 items-center overflow-x-auto">
-            {tabs.map((tab) => (
+          <div className="flex min-w-0 items-end overflow-x-auto">
+            {orderedTabs.map((tab) => (
               <div
                 key={tab.id}
                 onClick={() => setPaneTab(paneId, tab.id)}
                 className={cn(
-                  "flex h-full cursor-pointer items-center gap-1.5 whitespace-nowrap border-r border-[#1e2530] px-3 py-1.5 text-[12px] select-none group transition-colors",
+                  "group relative flex h-8 cursor-pointer items-center gap-2 whitespace-nowrap rounded-t-md border border-b-0 px-3 py-1.5 text-[12px] select-none transition-colors",
                   tab.id === paneTabId
-                    ? "border-t border-t-[#3b82f6] bg-[#0d0f12] text-[#cdd6f0]"
-                    : "bg-[#0a0c0f] text-[#4a5568] hover:bg-[#0d0f12] hover:text-[#7a8ba8]"
+                    ? "border-[var(--vp-border)] bg-[var(--vp-bg)] text-[var(--vp-text-primary)]"
+                    : "border-transparent bg-[var(--vp-surface)] text-[var(--vp-text-muted)] hover:bg-[var(--vp-surface-elevated)] hover:text-[var(--vp-text-secondary)]"
                 )}
               >
-                <span className="text-[10px]">●</span>
-                <span>{tab.name}</span>
+                {tab.id === paneTabId && (
+                  <span className="absolute inset-x-0 top-0 h-[2px] rounded-t-md bg-[var(--vp-accent)]" />
+                )}
+                <span className={cn("text-[10px]", tab.isDirty ? "text-[#e6db74]" : "text-[var(--vp-text-dim)]")}>●</span>
+                <span className="max-w-48 truncate">{tab.name}</span>
+                {tab.path && (
+                  <span className="rounded bg-[rgba(255,255,255,0.05)] px-1 py-0.5 text-[9px] text-[var(--vp-text-dim)]">
+                    {tab.accessCount ?? 1}
+                  </span>
+                )}
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
                     closeTab(tab.id);
                   }}
                   className={cn(
-                    "flex h-3.5 w-3.5 items-center justify-center rounded opacity-0 transition-all hover:text-[#ef4444] group-hover:opacity-100",
+                    "flex h-4 w-4 items-center justify-center rounded opacity-0 transition-all hover:bg-[rgba(249,38,114,0.14)] hover:text-[#f92672] group-hover:opacity-100",
                     tab.isDirty && "opacity-100"
                   )}
                 >
-                  {tab.isDirty ? <Circle size={6} className="fill-[#eab308] text-[#eab308]" /> : <X size={10} />}
+                  {tab.isDirty ? <Circle size={6} className="fill-[#e6db74] text-[#e6db74]" /> : <X size={10} />}
                 </button>
               </div>
             ))}
@@ -198,7 +211,7 @@ function EditorPaneView({ paneId }: { paneId: EditorPaneId }) {
         </div>
         <button
           onClick={() => openTab({ name: "untitled", content: "", path: null })}
-          className="flex h-full shrink-0 items-center justify-center px-2 text-[#4a5568] transition-colors hover:bg-[#131619] hover:text-[#cdd6f0]"
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded border border-transparent text-[var(--vp-text-muted)] transition-colors hover:border-[var(--vp-border)] hover:bg-[var(--vp-surface)] hover:text-[var(--vp-text-primary)]"
           title="New file (Ctrl+N)"
         >
           <Plus size={13} />
@@ -206,15 +219,15 @@ function EditorPaneView({ paneId }: { paneId: EditorPaneId }) {
       </div>
 
       {activeTab && (
-        <div className="flex items-center gap-2 border-b border-[#161b22] bg-[#0a0c0f] px-4 py-1 shrink-0">
-          <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-[#4a5568]">
+        <div className="flex items-center gap-2 border-b border-[var(--vp-border-subtle)] bg-[var(--vp-panel)] px-4 py-1.5 shrink-0">
+          <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-[var(--vp-text-muted)]">
             {activeTab.path ?? "untitled"}
           </span>
-          {saveError && <span className="max-w-xs truncate text-[11px] text-[#ef4444]">{saveError}</span>}
+          {saveError && <span className="max-w-xs truncate text-[11px] text-[#f92672]">{saveError}</span>}
           {!activeTab.path && (
             <button
               onClick={() => setShowSaveAs(true)}
-              className="flex items-center gap-1 rounded border border-[#1e2530] bg-[#1a1e24] px-2 py-0.5 text-[11px] text-[#4a5568] hover:text-[#cdd6f0]"
+              className="flex items-center gap-1 rounded border border-[var(--vp-border)] bg-[var(--vp-surface)] px-2 py-0.5 text-[11px] text-[var(--vp-text-muted)] hover:text-[var(--vp-text-primary)]"
             >
               <FolderOpen size={11} /> Save As
             </button>
@@ -222,19 +235,19 @@ function EditorPaneView({ paneId }: { paneId: EditorPaneId }) {
           <button
             onClick={() => void save()}
             disabled={saving || !activeTab.isDirty}
-            className="flex items-center gap-1 rounded border border-[#1e2530] bg-[#1a1e24] px-2 py-0.5 text-[11px] text-[#cdd6f0] transition-colors disabled:opacity-40"
+            className="flex items-center gap-1 rounded border border-[var(--vp-border)] bg-[var(--vp-surface)] px-2 py-0.5 text-[11px] text-[var(--vp-text-primary)] transition-colors disabled:opacity-40"
           >
             <Save size={11} /> {saving ? "Saving…" : "Save"}
           </button>
-          <span className="font-mono text-[11px] text-[#2d3748]">{activeTab.language}</span>
+          <span className="font-mono text-[11px] text-[var(--vp-text-dim)]">{activeTab.language}</span>
         </div>
       )}
 
       {showSaveAs && (
         <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/60">
-          <div className="mx-4 w-full max-w-[min(30rem,calc(100vw-2rem))] rounded-xl border border-[#1e2530] bg-[#131619] p-6 shadow-2xl">
-            <h3 className="mb-4 text-[14px] font-semibold text-[#cdd6f0]">Save As</h3>
-            <label className="mb-1 block text-[11px] text-[#4a5568]">File path</label>
+          <div className="mx-4 w-full max-w-[min(30rem,calc(100vw-2rem))] rounded-xl border border-[var(--vp-border)] bg-[var(--vp-panel)] p-6 shadow-2xl">
+            <h3 className="mb-4 text-[14px] font-semibold text-[var(--vp-text-primary)]">Save As</h3>
+            <label className="mb-1 block text-[11px] text-[var(--vp-text-muted)]">File path</label>
             <input
               autoFocus
               value={saveAsPath}
@@ -250,7 +263,7 @@ function EditorPaneView({ paneId }: { paneId: EditorPaneId }) {
               <button
                 onClick={() => void commitSaveAs()}
                 disabled={!saveAsPath.trim() || saving}
-                className="flex-1 rounded bg-[#3b82f6] px-4 py-2 text-[12px] font-medium text-white disabled:opacity-50"
+                className="flex-1 rounded bg-[var(--vp-accent)] px-4 py-2 text-[12px] font-medium text-[#1e1f1c] disabled:opacity-50"
               >
                 {saving ? "Saving…" : "Save"}
               </button>
@@ -259,7 +272,7 @@ function EditorPaneView({ paneId }: { paneId: EditorPaneId }) {
                   setShowSaveAs(false);
                   setSaveAsPath("");
                 }}
-                className="rounded border border-[#1e2530] bg-[#1a1e24] px-4 py-2 text-[12px] text-[#cdd6f0]"
+                className="rounded border border-[var(--vp-border)] bg-[var(--vp-surface)] px-4 py-2 text-[12px] text-[var(--vp-text-primary)]"
               >
                 Cancel
               </button>
@@ -268,13 +281,14 @@ function EditorPaneView({ paneId }: { paneId: EditorPaneId }) {
         </div>
       )}
 
-      <div className="relative min-h-0 flex-1 overflow-hidden">
+      <div className="relative h-full min-h-0 flex-1 overflow-hidden">
         {activeTab ? (
           <Editor
             key={`${paneId}-${activeTab.id}`}
             value={activeTab.content}
             language={activeTab.language}
             theme="devpit-dark"
+            height="100%"
             onMount={(editor, monaco) => {
               editorRef.current = editor;
               monacoRef.current = monaco;
@@ -364,11 +378,11 @@ export default function EditorPane() {
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-[#0d0f12]">
-      <div className="flex h-8 items-center justify-between border-b border-[#1e2530] bg-[#0a0c0f] px-3 shrink-0">
-        <div className="flex items-center gap-2 text-[11px] text-[#4a5568]">
-          <Columns2 size={12} className="text-[#3b82f6]" />
-          <span className="font-semibold uppercase tracking-wider text-[#cdd6f0]">Editor Workspace</span>
-          <span className="rounded border border-[#1e2530] bg-[#131619] px-1.5 py-0.5 text-[10px] uppercase tracking-wider">
+      <div className="flex h-8 items-center justify-between border-b border-[var(--vp-border)] bg-[var(--vp-titlebar)] px-3 shrink-0">
+        <div className="flex items-center gap-2 text-[11px] text-[var(--vp-text-muted)]">
+          <Columns2 size={12} className="text-[var(--vp-accent)]" />
+          <span className="font-semibold uppercase tracking-wider text-[var(--vp-text-primary)]">Editor Workspace</span>
+          <span className="rounded border border-[var(--vp-border)] bg-[var(--vp-surface)] px-1.5 py-0.5 text-[10px] uppercase tracking-wider">
             {splitViewEnabled ? "Split" : "Single"}
           </span>
         </div>
@@ -387,7 +401,7 @@ export default function EditorPane() {
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-hidden">
+      <div className="h-full min-h-0 flex-1 overflow-hidden">
         {splitViewEnabled ? (
           <PanelGroup
             orientation="horizontal"
@@ -404,11 +418,11 @@ export default function EditorPane() {
               }
             }}
           >
-            <Panel id="primary-editor-pane" minSize={15} defaultSize={splitLayout[0]}>
+            <Panel id="primary-editor-pane" minSize={15} defaultSize={splitLayout[0]} className="h-full min-h-0">
               <EditorPaneView paneId="primary" />
             </Panel>
             <PanelResizeHandle className="w-1.5 cursor-col-resize bg-transparent transition-colors hover:bg-[#1c3a5e]/60" />
-            <Panel id="secondary-editor-pane" minSize={15} defaultSize={splitLayout[1]}>
+            <Panel id="secondary-editor-pane" minSize={15} defaultSize={splitLayout[1]} className="h-full min-h-0">
               <EditorPaneView paneId="secondary" />
             </Panel>
           </PanelGroup>

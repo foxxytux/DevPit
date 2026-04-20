@@ -13,7 +13,10 @@ interface EditorState {
   secondaryPaneTabId: string | null;
   splitLayout: [number, number];
   isHydrated: boolean;
-  openTab: (tab: Partial<EditorTab> & { name: string }) => void;
+  openTab: (tab: Partial<EditorTab> & { name: string }, options?: {
+    preserveActive?: boolean;
+    reuseUntitled?: boolean;
+  }) => void;
   closeTab: (id: string) => void;
   setActiveTab: (id: string) => void;
   setActivePane: (pane: EditorPaneId) => void;
@@ -56,6 +59,23 @@ function normalizeLayout(layout: [number, number]): [number, number] {
   ];
 }
 
+function nowIso() {
+  return new Date().toISOString();
+}
+
+function touchTab(tab: EditorTab, viewedAt = nowIso()): EditorTab {
+  return {
+    ...tab,
+    lastViewedAt: viewedAt,
+    accessCount: (tab.accessCount ?? 0) + 1,
+  };
+}
+
+function isDisposableUntitledTab(tab: EditorTab | undefined | null) {
+  if (!tab) return false;
+  return tab.path === null && !tab.isDirty && tab.content.trim() === "";
+}
+
 export const useEditorStore = create<EditorState>((set, get) => ({
   tabs: [],
   activeTabId: null,
@@ -65,14 +85,15 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   secondaryPaneTabId: null,
   splitLayout: [50, 50],
   isHydrated: false,
-  openTab: (tab) => {
+  openTab: (tab, options) => {
+    const viewedAt = nowIso();
     const existing = get().tabs.find((candidate) => candidate.path === tab.path && tab.path !== null);
     if (existing) {
       const pane = get().splitViewEnabled ? get().activePane : "primary";
       set((state) => ({
-        ...state,
         activeTabId: existing.id,
         activePane: pane,
+        tabs: state.tabs.map((candidate) => candidate.id === existing.id ? touchTab(candidate, viewedAt) : candidate),
         primaryPaneTabId: pane === "primary" ? existing.id : state.primaryPaneTabId ?? existing.id,
         secondaryPaneTabId: pane === "secondary" ? existing.id : state.secondaryPaneTabId,
       }));
@@ -81,9 +102,14 @@ export const useEditorStore = create<EditorState>((set, get) => ({
 
     const id = generateId();
     const pane = get().splitViewEnabled ? get().activePane : "primary";
-    set((state) => ({
-      tabs: [...state.tabs, {
-        id,
+    const preserveActive = options?.preserveActive ?? false;
+    const reuseUntitled = options?.reuseUntitled ?? false;
+    set((state) => {
+      const currentPaneTabId = pane === "primary" ? state.primaryPaneTabId : state.secondaryPaneTabId;
+      const currentPaneTab = state.tabs.find((candidate) => candidate.id === currentPaneTabId);
+      const canReuseCurrentPaneUntitled = reuseUntitled && isDisposableUntitledTab(currentPaneTab);
+      const nextTab: EditorTab = {
+        id: canReuseCurrentPaneUntitled ? currentPaneTab!.id : id,
         name: tab.name,
         path: tab.path ?? null,
         content: tab.content ?? "",
@@ -91,12 +117,28 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         isDirty: false,
         isRemote: tab.isRemote ?? false,
         remoteHost: tab.remoteHost,
-      }],
-      activeTabId: id,
-      activePane: pane,
-      primaryPaneTabId: pane === "primary" ? id : state.primaryPaneTabId ?? id,
-      secondaryPaneTabId: pane === "secondary" ? id : state.secondaryPaneTabId,
-    }));
+        openedAt: canReuseCurrentPaneUntitled ? (currentPaneTab!.openedAt ?? viewedAt) : viewedAt,
+        lastViewedAt: viewedAt,
+        accessCount: canReuseCurrentPaneUntitled ? ((currentPaneTab!.accessCount ?? 0) + 1) : 1,
+      };
+
+      const tabs = canReuseCurrentPaneUntitled
+        ? state.tabs.map((candidate) => candidate.id === currentPaneTab!.id ? nextTab : candidate)
+        : [...state.tabs, nextTab];
+      const nextActiveTabId = preserveActive ? state.activeTabId : nextTab.id;
+
+      return {
+        tabs,
+        activeTabId: nextActiveTabId,
+        activePane: preserveActive ? state.activePane : pane,
+        primaryPaneTabId: pane === "primary"
+          ? (preserveActive ? state.primaryPaneTabId ?? nextTab.id : nextTab.id)
+          : state.primaryPaneTabId ?? nextTab.id,
+        secondaryPaneTabId: pane === "secondary"
+          ? (preserveActive ? state.secondaryPaneTabId ?? nextTab.id : nextTab.id)
+          : state.secondaryPaneTabId,
+      };
+    });
   },
   closeTab: (id) => set((state) => {
     const removedIndex = state.tabs.findIndex((tab) => tab.id === id);
@@ -123,6 +165,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     set((state) => ({
       activeTabId: id,
       activePane: pane,
+      tabs: state.tabs.map((tab) => tab.id === id ? touchTab(tab) : tab),
       primaryPaneTabId: pane === "primary" ? id : state.primaryPaneTabId,
       secondaryPaneTabId: pane === "secondary" ? id : state.secondaryPaneTabId,
     }));
@@ -138,6 +181,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   setPaneTab: (pane, id) => set((state) => ({
     activePane: pane,
     activeTabId: id,
+    tabs: state.tabs.map((tab) => tab.id === id ? touchTab(tab) : tab),
     primaryPaneTabId: pane === "primary" ? id : state.primaryPaneTabId,
     secondaryPaneTabId: pane === "secondary" ? id : state.secondaryPaneTabId,
   })),
@@ -166,7 +210,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       splitLayout: state.splitLayout[0] + state.splitLayout[1] > 0 ? state.splitLayout : [50, 50],
     };
   }),
-  updateContent: (id, content) => set((state) => ({ tabs: state.tabs.map((tab) => (tab.id === id ? { ...tab, content, isDirty: true } : tab)) })),
+  updateContent: (id, content) => set((state) => ({ tabs: state.tabs.map((tab) => (tab.id === id ? { ...touchTab(tab), content, isDirty: true } : tab)) })),
   updateTab: (id, updates) => set((state) => ({ tabs: state.tabs.map((tab) => (tab.id === id ? { ...tab, ...updates } : tab)) })),
   markSaved: (id) => set((state) => ({ tabs: state.tabs.map((tab) => (tab.id === id ? { ...tab, isDirty: false } : tab)) })),
   hydrate: ({ tabs, activeTabId, splitViewEnabled = false, activePane = "primary", primaryPaneTabId, secondaryPaneTabId, splitLayout = [50, 50] }) => {
@@ -181,7 +225,12 @@ export const useEditorStore = create<EditorState>((set, get) => ({
     const resolvedActiveTabId = resolvedPane === "secondary" ? (normalizedSecondary ?? activeId) : (normalizedPrimary ?? activeId);
 
     set({
-      tabs,
+      tabs: tabs.map((tab, index) => ({
+        ...tab,
+        openedAt: tab.openedAt ?? tab.lastViewedAt ?? nowIso(),
+        lastViewedAt: tab.lastViewedAt ?? tab.openedAt ?? nowIso(),
+        accessCount: tab.accessCount ?? Math.max(1, tabs.length - index),
+      })),
       activeTabId: resolvedActiveTabId,
       splitViewEnabled: splitViewEnabled && tabs.length > 0,
       activePane: resolvedPane,

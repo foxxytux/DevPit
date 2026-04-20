@@ -231,12 +231,15 @@ export default function RightSidebar() {
 
     try {
       const content = await backend.readFile(entry.path);
-      openTab({
-        name: entry.name,
-        path: entry.path,
-        content,
-        language: languageFromPath(entry.path),
-      });
+      openTab(
+        {
+          name: entry.name,
+          path: entry.path,
+          content,
+          language: languageFromPath(entry.path),
+        },
+        { preserveActive: true, reuseUntitled: true },
+      );
       setActiveView("editor");
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));

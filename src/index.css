@@ -1,31 +1,31 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg-base: #0d1117;
-  --color-bg-panel: #11161d;
-  --color-bg-surface: #161b22;
-  --color-bg-elevated: #1c2128;
-  --color-bg-hover: #21262d;
-  --color-bg-active: #262c36;
-  --color-bg-selection: #264f78;
+  --color-bg-base: #272822;
+  --color-bg-panel: #1e1f1c;
+  --color-bg-surface: #2b2d2a;
+  --color-bg-elevated: #34352f;
+  --color-bg-hover: #3a3d34;
+  --color-bg-active: #45483f;
+  --color-bg-selection: #49483e;
 
-  --color-border: #2d333b;
-  --color-border-muted: #21262d;
-  --color-border-focus: #2f81f7;
+  --color-border: #4a4d43;
+  --color-border-muted: #3a3d34;
+  --color-border-focus: #66d9ef;
 
-  --color-text-primary: #e6edf3;
-  --color-text-secondary: #adbac7;
-  --color-text-muted: #7d8590;
-  --color-text-disabled: #545d68;
+  --color-text-primary: #f8f8f2;
+  --color-text-secondary: #cfcfbf;
+  --color-text-muted: #a6a799;
+  --color-text-disabled: #727465;
 
-  --color-accent: #2f81f7;
-  --color-accent-soft: #1f6feb;
-  --color-green: #3fb950;
-  --color-yellow: #d29922;
-  --color-red: #f85149;
-  --color-orange: #db6d28;
-  --color-purple: #a371f7;
-  --color-cyan: #39c5cf;
+  --color-accent: #66d9ef;
+  --color-accent-soft: #5ec7db;
+  --color-green: #a6e22e;
+  --color-yellow: #e6db74;
+  --color-red: #f92672;
+  --color-orange: #fd971f;
+  --color-purple: #ae81ff;
+  --color-cyan: #66d9ef;
 }
 
 :root {
@@ -33,28 +33,28 @@
   --vp-base-font-size: clamp(12px, 0.18vw + 11.5px, 14px);
   --vp-radius-md: 10px;
   --vp-radius-lg: 16px;
-  --vp-bg: #0d1117;
-  --vp-panel: #11161d;
-  --vp-surface: #161b22;
-  --vp-surface-elevated: #1c2128;
-  --vp-sidebar: #0f141a;
-  --vp-titlebar: #121820;
-  --vp-statusbar: #0b57d0;
-  --vp-statusbar-text: #dbeafe;
-  --vp-border: #2d333b;
-  --vp-border-subtle: #21262d;
-  --vp-border-strong: #3b434c;
-  --vp-text-primary: #e6edf3;
-  --vp-text-secondary: #adbac7;
-  --vp-text-muted: #7d8590;
-  --vp-text-dim: #545d68;
-  --vp-accent: #2f81f7;
-  --vp-accent-soft: rgba(47, 129, 247, 0.16);
-  --vp-selection: #264f78;
+  --vp-bg: #272822;
+  --vp-panel: #1e1f1c;
+  --vp-surface: #2b2d2a;
+  --vp-surface-elevated: #34352f;
+  --vp-sidebar: #1f201d;
+  --vp-titlebar: #20211e;
+  --vp-statusbar: #3e3d32;
+  --vp-statusbar-text: #f8f8f2;
+  --vp-border: #4a4d43;
+  --vp-border-subtle: #3a3d34;
+  --vp-border-strong: #5a5d53;
+  --vp-text-primary: #f8f8f2;
+  --vp-text-secondary: #cfcfbf;
+  --vp-text-muted: #a6a799;
+  --vp-text-dim: #727465;
+  --vp-accent: #66d9ef;
+  --vp-accent-soft: rgba(102, 217, 239, 0.16);
+  --vp-selection: #49483e;
   --vp-shadow-xl: 0 16px 32px rgba(0, 0, 0, 0.22);
   --vp-shell-gradient:
-    radial-gradient(circle at top, rgba(47, 129, 247, 0.14), transparent 32%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 18%);
+    radial-gradient(circle at top, rgba(174, 129, 255, 0.1), transparent 35%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 24%);
   --vp-transition-fast: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
   --vp-transition-medium: 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -72,7 +72,7 @@ body,
   overflow: hidden;
   background: var(--vp-bg);
   color: var(--vp-text-primary);
-  font-family: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: "Segoe UI", "Ubuntu", "Cantarell", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: var(--vp-base-font-size);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -125,8 +125,8 @@ body {
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0.018) 0, transparent 18%, transparent 82%, rgba(255, 255, 255, 0.014) 100%);
-  opacity: 0.45;
+    linear-gradient(90deg, rgba(255, 255, 255, 0.015) 0, transparent 20%, transparent 80%, rgba(255, 255, 255, 0.01) 100%);
+  opacity: 0.35;
 }
 
 .app-shell[data-app-ready="true"] {
@@ -226,9 +226,9 @@ select {
 }
 
 .button-primary {
-  border: 1px solid #1f6feb;
-  background: linear-gradient(180deg, #2f81f7 0%, #1f6feb 100%);
-  color: white;
+  border: 1px solid #5ec7db;
+  background: linear-gradient(180deg, #66d9ef 0%, #4fb8cb 100%);
+  color: #1e1f1c;
 }
 
 .button-primary:hover {

@@ -75,7 +75,7 @@ function AnimatedViewPanel() {
 
 function PanelHeader() {
   const { activeView, setCommandPaletteOpen } = useUIStore();
-  const meta = VIEW_META[activeView];
+  const meta = VIEW_META[activeView] ?? VIEW_META.editor;
 
   return (
     <div className="flex h-[clamp(2.25rem,3vw,2.5rem)] items-center justify-between gap-3 border-b border-[var(--vp-border)] bg-[var(--vp-titlebar)] px-[clamp(0.75rem,1vw,1rem)] shrink-0">
