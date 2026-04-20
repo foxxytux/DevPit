@@ -1,0 +1,306 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg-base: #0d1117;
+  --color-bg-panel: #11161d;
+  --color-bg-surface: #161b22;
+  --color-bg-elevated: #1c2128;
+  --color-bg-hover: #21262d;
+  --color-bg-active: #262c36;
+  --color-bg-selection: #264f78;
+
+  --color-border: #2d333b;
+  --color-border-muted: #21262d;
+  --color-border-focus: #2f81f7;
+
+  --color-text-primary: #e6edf3;
+  --color-text-secondary: #adbac7;
+  --color-text-muted: #7d8590;
+  --color-text-disabled: #545d68;
+
+  --color-accent: #2f81f7;
+  --color-accent-soft: #1f6feb;
+  --color-green: #3fb950;
+  --color-yellow: #d29922;
+  --color-red: #f85149;
+  --color-orange: #db6d28;
+  --color-purple: #a371f7;
+  --color-cyan: #39c5cf;
+}
+
+:root {
+  --app-zoom: 1;
+  --vp-bg: #0d1117;
+  --vp-panel: #11161d;
+  --vp-surface: #161b22;
+  --vp-surface-elevated: #1c2128;
+  --vp-sidebar: #0f141a;
+  --vp-titlebar: #121820;
+  --vp-statusbar: #0b57d0;
+  --vp-statusbar-text: #dbeafe;
+  --vp-border: #2d333b;
+  --vp-border-subtle: #21262d;
+  --vp-border-strong: #3b434c;
+  --vp-text-primary: #e6edf3;
+  --vp-text-secondary: #adbac7;
+  --vp-text-muted: #7d8590;
+  --vp-text-dim: #545d68;
+  --vp-accent: #2f81f7;
+  --vp-accent-soft: rgba(47, 129, 247, 0.16);
+  --vp-selection: #264f78;
+  --vp-shadow-xl: 0 16px 32px rgba(0, 0, 0, 0.22);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  overflow: hidden;
+  background: var(--vp-bg);
+  color: var(--vp-text-primary);
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--vp-selection);
+  color: var(--vp-text-primary);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #30363d;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3b434c;
+}
+
+.font-mono {
+  font-family: "JetBrains Mono", "Cascadia Code", "Fira Code", "SF Mono", Consolas, monospace;
+}
+
+.app-shell {
+  background: var(--vp-bg);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.pill-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 4px;
+  padding: 5px 10px;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.toolbar-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 28px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 0 10px;
+  color: var(--vp-text-muted);
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.toolbar-button:hover {
+  background: var(--vp-surface-elevated);
+  border-color: rgba(255, 255, 255, 0.05);
+  color: var(--vp-text-primary);
+}
+
+.status-chip,
+.status-zoom-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.16);
+  color: inherit;
+  padding: 0 8px;
+  cursor: default;
+}
+
+button.status-chip,
+button.status-zoom-button {
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+button.status-chip:hover,
+button.status-zoom-button:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.button-primary,
+.button-secondary,
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+.button-primary,
+.button-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 4px;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.button-primary {
+  border: 1px solid #1f6feb;
+  background: linear-gradient(180deg, #2f81f7 0%, #1f6feb 100%);
+  color: white;
+}
+
+.button-primary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.03);
+}
+
+.button-secondary {
+  border: 1px solid var(--vp-border);
+  background: var(--vp-surface-elevated);
+  color: var(--vp-text-primary);
+}
+
+.button-secondary:hover {
+  border-color: var(--vp-border-strong);
+  background: var(--vp-bg-hover, #21262d);
+}
+
+input,
+textarea,
+select {
+  width: auto;
+  border-radius: 4px;
+  border: 1px solid var(--vp-border);
+  background: var(--vp-panel);
+  color: var(--vp-text-primary);
+  padding: 7px 10px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--vp-text-muted);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--vp-accent);
+  box-shadow: 0 0 0 3px rgba(47, 129, 247, 0.16);
+}
+
+input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  accent-color: var(--vp-accent);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.data-table th {
+  text-align: left;
+  padding: 9px 12px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--vp-text-muted);
+  border-bottom: 1px solid var(--vp-border);
+  background: rgba(255, 255, 255, 0.01);
+  white-space: nowrap;
+}
+
+.data-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--vp-border-subtle);
+  font-size: 12px;
+}
+
+.data-table tr:hover td {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.data-table tr.selected td {
+  background: rgba(47, 129, 247, 0.12);
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+.animate-pulse-dot {
+  animation: pulse-dot 1.5s ease-in-out infinite;
+}
+
+.xterm {
+  height: 100%;
+  padding: 4px 8px;
+}
+
+.xterm-viewport {
+  overflow-y: auto !important;
+}
+
+.xterm-screen {
+  width: 100% !important;
+}
