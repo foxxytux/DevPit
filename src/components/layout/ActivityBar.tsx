@@ -12,6 +12,7 @@ import {
   ScrollText,
   Activity,
   GitBranch,
+  History,
   ChevronLeft,
   ChevronRight,
   Zap,
@@ -27,6 +28,7 @@ const NAV_ITEMS: { id: ViewId; label: string; icon: React.ReactNode; shortcut?: 
   { id: "logs", label: "Logs", icon: <ScrollText size={15} />, shortcut: "7" },
   { id: "metrics", label: "Metrics", icon: <Activity size={15} />, shortcut: "8" },
   { id: "pipelines", label: "Automation", icon: <GitBranch size={15} />, shortcut: "9" },
+  { id: "audit", label: "Audit", icon: <History size={15} /> },
 ];
 
 export default function ActivityBar() {
@@ -40,11 +42,11 @@ export default function ActivityBar() {
         </div>
       </div>
 
-      <nav className="mt-2 flex flex-1 flex-col gap-1 px-2">
+      <nav className="mt-2 flex flex-1 flex-col gap-1 overflow-y-auto px-2 pb-2">
         {NAV_ITEMS.map((item) => (
           <button
             key={item.id}
-            title={`${item.label} (Ctrl+${item.shortcut})`}
+            title={item.shortcut ? `${item.label} (Ctrl+${item.shortcut})` : item.label}
             onClick={() => setActiveView(item.id)}
             className={cn(
               "group relative flex h-10 w-full items-center justify-center rounded-xl border border-transparent text-[var(--vp-text-muted)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[rgba(255,255,255,0.04)] hover:bg-[var(--vp-surface-elevated)] hover:text-[var(--vp-text-primary)]",

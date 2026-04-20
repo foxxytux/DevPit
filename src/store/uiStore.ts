@@ -27,6 +27,27 @@ const clampRightSidebarWidth = (width: number) =>
 const clampExplorerHeight = (height: number) =>
   Math.min(getViewportHeightLimit(), Math.max(MIN_EXPLORER_HEIGHT, Math.round(height)));
 
+const VALID_VIEWS: ViewId[] = [
+  "editor",
+  "terminal",
+  "ssh",
+  "files",
+  "docker",
+  "systemd",
+  "logs",
+  "metrics",
+  "pipelines",
+  "audit",
+];
+
+function normalizeActiveView(view: unknown): ViewId {
+  if (view === "devops") return "pipelines";
+  if (typeof view === "string" && VALID_VIEWS.includes(view as ViewId)) {
+    return view as ViewId;
+  }
+  return "editor";
+}
+
 interface UIState {
   activeView: ViewId;
   activeHostId: string | null;
@@ -108,7 +129,7 @@ export const useUIStore = create<UIState>((set) => ({
   resetZoom: () => set({ zoomLevel: 1 }),
   hydrate: (state) => set({
     ...state,
-    activeView: state.activeView ?? "editor",
+    activeView: normalizeActiveView(state.activeView),
     activeHostId: state.activeHostId ?? null,
     bottomPanelTab: state.bottomPanelTab ?? "terminal",
     rightSidebarOpen: state.rightSidebarOpen ?? true,

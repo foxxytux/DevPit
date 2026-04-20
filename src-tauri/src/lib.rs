@@ -187,6 +187,24 @@ pub struct WorkspaceState {
     pub file_browser: WorkspaceFileBrowserState,
 }
 
+#[derive(Serialize, Deserialize, Debug, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct DevOpsAuditEntry {
+    pub id: String,
+    pub kind: String,
+    pub title: String,
+    pub detail: String,
+    pub status: String,
+    pub created_at: String,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct DevOpsWorkspace {
+    pub notes: String,
+    pub audit_log: Vec<DevOpsAuditEntry>,
+}
+
 // ── Other command types ───────────────────────────────────────────────────────
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -286,6 +304,10 @@ fn integrations_config_file() -> Result<PathBuf, String> {
 
 fn workspace_state_file() -> Result<PathBuf, String> {
     Ok(app_config_dir()?.join("workspace.json"))
+}
+
+fn devops_workspace_file() -> Result<PathBuf, String> {
+    Ok(app_config_dir()?.join("devops-workspace.json"))
 }
 
 fn shell_path() -> String {
@@ -570,6 +592,24 @@ async fn load_workspace_state() -> Result<Option<WorkspaceState>, String> {
 async fn save_workspace_state(state: WorkspaceState) -> Result<(), String> {
     let path = workspace_state_file()?;
     let content = serde_json::to_string_pretty(&state).map_err(|e| e.to_string())?;
+    fs::write(path, content).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn load_devops_workspace() -> Result<Option<DevOpsWorkspace>, String> {
+    let path = devops_workspace_file()?;
+    if !path.exists() {
+        return Ok(None);
+    }
+    let content = fs::read_to_string(path).map_err(|e| e.to_string())?;
+    let workspace = serde_json::from_str(&content).map_err(|e| e.to_string())?;
+    Ok(Some(workspace))
+}
+
+#[tauri::command]
+async fn save_devops_workspace(workspace: DevOpsWorkspace) -> Result<(), String> {
+    let path = devops_workspace_file()?;
+    let content = serde_json::to_string_pretty(&workspace).map_err(|e| e.to_string())?;
     fs::write(path, content).map_err(|e| e.to_string())
 }
 
@@ -979,6 +1019,8 @@ pub fn run() {
             save_integrations_config,
             load_workspace_state,
             save_workspace_state,
+            load_devops_workspace,
+            save_devops_workspace,
             run_shell_command,
             list_docker_containers,
             list_docker_images,

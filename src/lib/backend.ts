@@ -1,6 +1,16 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import type { FileEntry, SSHHost, DockerContainer, DockerImage, SystemdService, LogEntry, SystemMetrics, WorkspaceState } from "@/types";
+import type {
+  DevOpsWorkspace,
+  FileEntry,
+  SSHHost,
+  DockerContainer,
+  DockerImage,
+  SystemdService,
+  LogEntry,
+  SystemMetrics,
+  WorkspaceState,
+} from "@/types";
 
 export interface CommandResult {
   stdout: string;
@@ -158,6 +168,11 @@ export const backend = {
       commandLine, cwd,
       sshTarget: sshTarget ? mapToRawSSHHost(sshTarget) : null,
     }),
+  runShellCommandRaw: (commandLine: string, cwd?: string, sshTarget?: SSHHost | null) =>
+    invoke<CommandResult>("run_shell_command", {
+      commandLine, cwd,
+      sshTarget: sshTarget ? mapToRawSSHHost(sshTarget) : null,
+    }),
 
   // SSH hosts
   loadSSHHosts: async (): Promise<SSHHost[]> => {
@@ -176,6 +191,9 @@ export const backend = {
   loadWorkspaceState: () => invoke<WorkspaceState | null>("load_workspace_state"),
   saveWorkspaceState: (state: WorkspaceState) =>
     invoke<void>("save_workspace_state", { state }),
+  loadDevOpsWorkspace: () => invoke<DevOpsWorkspace | null>("load_devops_workspace"),
+  saveDevOpsWorkspace: (workspace: DevOpsWorkspace) =>
+    invoke<void>("save_devops_workspace", { workspace }),
   validateBuffer: (path: string | null, content: string) =>
     invoke<ValidationIssue[]>("validate_buffer", { path, content }),
 

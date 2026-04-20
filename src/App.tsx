@@ -9,6 +9,7 @@ import {
   ScrollText,
   Activity,
   GitBranch,
+  History,
   Command,
 } from "lucide-react";
 import { useUIStore } from "@/store/uiStore";
@@ -30,8 +31,9 @@ import SystemdManager from "@/components/systemd/SystemdManager";
 import LogsViewer from "@/components/logs/LogsViewer";
 import MetricsPanel from "@/components/metrics/MetricsPanel";
 import PipelinesPanel from "@/components/pipelines/PipelinesPanel";
+import AuditPanel from "@/components/audit/AuditPanel";
 
-const VIEW_META: Record<ViewId, { title: string; icon: React.ReactNode; shortcut: string }> = {
+const VIEW_META: Record<ViewId, { title: string; icon: React.ReactNode; shortcut?: string }> = {
   editor: { title: "Editor", icon: <Code2 size={13} />, shortcut: "Ctrl+1" },
   terminal: { title: "Terminal", icon: <TerminalSquare size={13} />, shortcut: "Ctrl+2" },
   ssh: { title: "SSH Manager", icon: <Server size={13} />, shortcut: "Ctrl+3" },
@@ -41,6 +43,7 @@ const VIEW_META: Record<ViewId, { title: string; icon: React.ReactNode; shortcut
   logs: { title: "Logs", icon: <ScrollText size={13} />, shortcut: "Ctrl+7" },
   metrics: { title: "Metrics", icon: <Activity size={13} />, shortcut: "Ctrl+8" },
   pipelines: { title: "Automation", icon: <GitBranch size={13} />, shortcut: "Ctrl+9" },
+  audit: { title: "Audit History", icon: <History size={13} /> },
 };
 
 function ViewPanel() {
@@ -55,6 +58,7 @@ function ViewPanel() {
     case "logs": return <LogsViewer />;
     case "metrics": return <MetricsPanel />;
     case "pipelines": return <PipelinesPanel />;
+    case "audit": return <AuditPanel />;
     default: return <EditorPane />;
   }
 }
@@ -85,7 +89,7 @@ function PanelHeader() {
           <Command size={11} />
           Palette
         </button>
-        <span className="text-[10px] text-[var(--vp-text-muted)]">{meta.shortcut}</span>
+        {meta.shortcut ? <span className="text-[10px] text-[var(--vp-text-muted)]">{meta.shortcut}</span> : null}
       </div>
     </div>
   );

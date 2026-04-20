@@ -11,6 +11,7 @@ export type ViewId =
   | "systemd"
   | "logs"
   | "metrics"
+  | "audit"
   | "pipelines";
 
 export type BottomPanelTab = "terminal" | "logs";
@@ -226,4 +227,19 @@ export interface VMNode {
   uptime?: string;
   ip?: string;
   tags?: string[];
+}
+
+// ── DevOps Workspace ─────────────────────────
+export interface DevOpsAuditEntry {
+  id: string;
+  kind: "command" | "codex" | "note" | "file";
+  title: string;
+  detail: string;
+  status: "success" | "failed" | "info";
+  createdAt: string;
+}
+
+export interface DevOpsWorkspace {
+  notes: string;
+  auditLog: DevOpsAuditEntry[];
 }
