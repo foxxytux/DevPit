@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Editor from "@monaco-editor/react";
-import { useEditorStore } from "@/store/editorStore";
+import { Panel, Group as PanelGroup, Separator as PanelResizeHandle } from "react-resizable-panels";
+import { useEditorStore, type EditorPaneId } from "@/store/editorStore";
 import { cn, languageFromPath } from "@/lib/utils";
-import { AlertCircle, ChevronDown, ChevronUp, X, Circle, Save, Plus, FolderOpen } from "lucide-react";
+import { AlertCircle, ChevronDown, ChevronUp, Circle, Columns2, FolderOpen, Plus, Save, X } from "lucide-react";
 import { backend, type ValidationIssue } from "@/lib/backend";
 import { useUIStore } from "@/store/uiStore";
 
@@ -45,8 +46,25 @@ const MONACO_THEME = {
   },
 };
 
-export default function EditorPane() {
-  const { tabs, activeTabId, setActiveTab, closeTab, updateContent, openTab, markSaved, updateTab } = useEditorStore();
+function getPaneTitle(paneId: EditorPaneId) {
+  return paneId === "primary" ? "Primary" : "Secondary";
+}
+
+function EditorPaneView({ paneId }: { paneId: EditorPaneId }) {
+  const {
+    tabs,
+    splitViewEnabled,
+    splitLayout,
+    primaryPaneTabId,
+    secondaryPaneTabId,
+    setPaneTab,
+    setSplitLayout,
+    openTab,
+    closeTab,
+    updateContent,
+    markSaved,
+    updateTab,
+  } = useEditorStore();
   const { editorDiagnosticsOpen, toggleEditorDiagnostics } = useUIStore();
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -55,12 +73,18 @@ export default function EditorPane() {
   const [issues, setIssues] = useState<ValidationIssue[]>([]);
   const monacoRef = useRef<any>(null);
   const editorRef = useRef<any>(null);
-  const activeTab = tabs.find((t) => t.id === activeTabId);
+
+  const paneTabId = splitViewEnabled && paneId === "secondary" ? secondaryPaneTabId : primaryPaneTabId;
+  const activeTab = tabs.find((tab) => tab.id === paneTabId) ?? null;
 
   const save = useCallback(async (pathOverride?: string) => {
     if (!activeTab) return;
     const targetPath = pathOverride ?? activeTab.path;
-    if (!targetPath) { setShowSaveAs(true); return; }
+    if (!targetPath) {
+      setShowSaveAs(true);
+      return;
+    }
+
     setSaveError(null);
     setSaving(true);
     try {
@@ -90,7 +114,10 @@ export default function EditorPane() {
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       const ctrl = e.ctrlKey || e.metaKey;
-      if (ctrl && e.key.toLowerCase() === "s") { e.preventDefault(); void save(); }
+      if (ctrl && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        void save();
+      }
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
@@ -133,67 +160,107 @@ export default function EditorPane() {
   }, [activeTab?.content, activeTab?.path]);
 
   return (
-    <div className="flex flex-col h-full bg-[#0d0f12]">
-      {/* Tab bar */}
-      <div className="flex items-center h-9 bg-[#0a0c0f] border-b border-[#1e2530] overflow-x-auto shrink-0">
-        <div className="flex items-center h-full">
-          {tabs.map((tab) => (
-            <div key={tab.id} onClick={() => setActiveTab(tab.id)}
-              className={cn("flex items-center gap-1.5 h-full px-3 text-[12px] cursor-pointer border-r border-[#1e2530] whitespace-nowrap select-none group transition-colors",
-                tab.id === activeTabId ? "bg-[#0d0f12] text-[#cdd6f0] border-t border-t-[#3b82f6]" : "bg-[#0a0c0f] text-[#4a5568] hover:text-[#7a8ba8] hover:bg-[#0d0f12]")}>
-              <span className="text-[10px]">●</span>
-              <span>{tab.name}</span>
-              <button onClick={(e) => { e.stopPropagation(); closeTab(tab.id); }}
-                className={cn("flex items-center justify-center w-3.5 h-3.5 rounded opacity-0 group-hover:opacity-100 transition-all hover:text-[#ef4444]", tab.isDirty && "opacity-100")}>
-                {tab.isDirty ? <Circle size={6} className="fill-[#eab308] text-[#eab308]" /> : <X size={10} />}
-              </button>
-            </div>
-          ))}
+    <div className="flex min-h-0 flex-1 flex-col bg-[#0d0f12]">
+      <div className="flex h-8 items-center justify-between gap-2 border-b border-[#1e2530] bg-[#0a0c0f] px-3 shrink-0">
+        <div className="flex min-w-0 items-center gap-2 overflow-x-auto">
+          <span className="rounded border border-[#1e2530] bg-[#131619] px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-[#4a5568]">
+            {getPaneTitle(paneId)}
+          </span>
+          <div className="flex min-w-0 items-center overflow-x-auto">
+            {tabs.map((tab) => (
+              <div
+                key={tab.id}
+                onClick={() => setPaneTab(paneId, tab.id)}
+                className={cn(
+                  "flex h-full cursor-pointer items-center gap-1.5 whitespace-nowrap border-r border-[#1e2530] px-3 py-1.5 text-[12px] select-none group transition-colors",
+                  tab.id === paneTabId
+                    ? "border-t border-t-[#3b82f6] bg-[#0d0f12] text-[#cdd6f0]"
+                    : "bg-[#0a0c0f] text-[#4a5568] hover:bg-[#0d0f12] hover:text-[#7a8ba8]"
+                )}
+              >
+                <span className="text-[10px]">●</span>
+                <span>{tab.name}</span>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    closeTab(tab.id);
+                  }}
+                  className={cn(
+                    "flex h-3.5 w-3.5 items-center justify-center rounded opacity-0 transition-all hover:text-[#ef4444] group-hover:opacity-100",
+                    tab.isDirty && "opacity-100"
+                  )}
+                >
+                  {tab.isDirty ? <Circle size={6} className="fill-[#eab308] text-[#eab308]" /> : <X size={10} />}
+                </button>
+              </div>
+            ))}
+          </div>
         </div>
-        <button onClick={() => openTab({ name: "untitled", content: "", path: null })}
-          className="flex items-center justify-center w-8 h-full text-[#4a5568] hover:text-[#cdd6f0] hover:bg-[#131619] transition-colors shrink-0" title="New file (Ctrl+N)">
+        <button
+          onClick={() => openTab({ name: "untitled", content: "", path: null })}
+          className="flex h-full shrink-0 items-center justify-center px-2 text-[#4a5568] transition-colors hover:bg-[#131619] hover:text-[#cdd6f0]"
+          title="New file (Ctrl+N)"
+        >
           <Plus size={13} />
         </button>
       </div>
 
-      {/* Breadcrumb + save bar */}
       {activeTab && (
-        <div className="flex items-center gap-2 px-4 py-1 border-b border-[#161b22] bg-[#0a0c0f] shrink-0">
-          <span className="text-[11px] text-[#4a5568] font-mono truncate flex-1">
+        <div className="flex items-center gap-2 border-b border-[#161b22] bg-[#0a0c0f] px-4 py-1 shrink-0">
+          <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-[#4a5568]">
             {activeTab.path ?? "untitled"}
           </span>
-          {saveError && <span className="text-[11px] text-[#ef4444] truncate max-w-xs">{saveError}</span>}
+          {saveError && <span className="max-w-xs truncate text-[11px] text-[#ef4444]">{saveError}</span>}
           {!activeTab.path && (
-            <button onClick={() => setShowSaveAs(true)}
-              className="flex items-center gap-1 px-2 py-0.5 rounded text-[11px] bg-[#1a1e24] hover:bg-[#242a34] text-[#4a5568] hover:text-[#cdd6f0] border border-[#1e2530]">
+            <button
+              onClick={() => setShowSaveAs(true)}
+              className="flex items-center gap-1 rounded border border-[#1e2530] bg-[#1a1e24] px-2 py-0.5 text-[11px] text-[#4a5568] hover:text-[#cdd6f0]"
+            >
               <FolderOpen size={11} /> Save As
             </button>
           )}
-          <button onClick={() => void save()} disabled={saving || !activeTab.isDirty}
-            className="flex items-center gap-1 px-2 py-0.5 rounded text-[11px] bg-[#1a1e24] hover:bg-[#242a34] text-[#cdd6f0] border border-[#1e2530] disabled:opacity-40 transition-colors">
+          <button
+            onClick={() => void save()}
+            disabled={saving || !activeTab.isDirty}
+            className="flex items-center gap-1 rounded border border-[#1e2530] bg-[#1a1e24] px-2 py-0.5 text-[11px] text-[#cdd6f0] transition-colors disabled:opacity-40"
+          >
             <Save size={11} /> {saving ? "Saving…" : "Save"}
           </button>
-          <span className="text-[11px] text-[#2d3748] font-mono">{activeTab.language}</span>
+          <span className="font-mono text-[11px] text-[#2d3748]">{activeTab.language}</span>
         </div>
       )}
 
-      {/* Save As modal */}
       {showSaveAs && (
         <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/60">
-          <div className="bg-[#131619] border border-[#1e2530] rounded-xl p-6 w-[480px] shadow-2xl">
-            <h3 className="text-[14px] font-semibold text-[#cdd6f0] mb-4">Save As</h3>
-            <label className="text-[11px] text-[#4a5568] block mb-1">File path</label>
+          <div className="mx-4 w-full max-w-[min(30rem,calc(100vw-2rem))] rounded-xl border border-[#1e2530] bg-[#131619] p-6 shadow-2xl">
+            <h3 className="mb-4 text-[14px] font-semibold text-[#cdd6f0]">Save As</h3>
+            <label className="mb-1 block text-[11px] text-[#4a5568]">File path</label>
             <input
-              autoFocus value={saveAsPath} onChange={(e) => setSaveAsPath(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Enter") void commitSaveAs(); if (e.key === "Escape") setShowSaveAs(false); }}
-              placeholder="/home/user/myfile.yaml" className="w-full mb-4" />
+              autoFocus
+              value={saveAsPath}
+              onChange={(e) => setSaveAsPath(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") void commitSaveAs();
+                if (e.key === "Escape") setShowSaveAs(false);
+              }}
+              placeholder="/home/user/myfile.yaml"
+              className="mb-4 w-full"
+            />
             <div className="flex gap-2">
-              <button onClick={() => void commitSaveAs()} disabled={!saveAsPath.trim() || saving}
-                className="flex-1 px-4 py-2 bg-[#3b82f6] hover:bg-[#2563eb] text-white rounded text-[12px] font-medium disabled:opacity-50">
+              <button
+                onClick={() => void commitSaveAs()}
+                disabled={!saveAsPath.trim() || saving}
+                className="flex-1 rounded bg-[#3b82f6] px-4 py-2 text-[12px] font-medium text-white disabled:opacity-50"
+              >
                 {saving ? "Saving…" : "Save"}
               </button>
-              <button onClick={() => { setShowSaveAs(false); setSaveAsPath(""); }}
-                className="px-4 py-2 bg-[#1a1e24] hover:bg-[#242a34] text-[#cdd6f0] rounded text-[12px] border border-[#1e2530]">
+              <button
+                onClick={() => {
+                  setShowSaveAs(false);
+                  setSaveAsPath("");
+                }}
+                className="rounded border border-[#1e2530] bg-[#1a1e24] px-4 py-2 text-[12px] text-[#cdd6f0]"
+              >
                 Cancel
               </button>
             </div>
@@ -201,11 +268,10 @@ export default function EditorPane() {
         </div>
       )}
 
-      {/* Monaco */}
-      <div className="flex-1 overflow-hidden relative">
+      <div className="relative min-h-0 flex-1 overflow-hidden">
         {activeTab ? (
           <Editor
-            key={activeTab.id}
+            key={`${paneId}-${activeTab.id}`}
             value={activeTab.content}
             language={activeTab.language}
             theme="devpit-dark"
@@ -214,6 +280,9 @@ export default function EditorPane() {
               monacoRef.current = monaco;
               monaco.editor.defineTheme("devpit-dark", MONACO_THEME);
               monaco.editor.setTheme("devpit-dark");
+              editor.onDidFocusEditorWidget(() => {
+                setPaneTab(paneId, activeTab.id);
+              });
             }}
             onChange={(val) => updateContent(activeTab.id, val ?? "")}
             options={{
@@ -227,6 +296,7 @@ export default function EditorPane() {
               tabSize: 2,
               insertSpaces: true,
               smoothScrolling: true,
+              automaticLayout: true,
               renderLineHighlight: "line",
               bracketPairColorization: { enabled: true },
               guides: { bracketPairs: true, indentation: true },
@@ -238,9 +308,9 @@ export default function EditorPane() {
             }}
           />
         ) : (
-          <div className="flex items-center justify-center h-full text-[#2d3748]">
+          <div className="flex h-full items-center justify-center text-[#2d3748]">
             <div className="text-center">
-              <p className="text-base mb-1">No file open</p>
+              <p className="mb-1 text-base">No file open</p>
               <p className="text-sm text-[#1e2530]">Open a file from the Files view, or press Ctrl+N</p>
             </div>
           </div>
@@ -285,6 +355,67 @@ export default function EditorPane() {
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+export default function EditorPane() {
+  const { splitViewEnabled, splitLayout, setSplitLayout, toggleSplitView, openTab } = useEditorStore();
+
+  return (
+    <div className="flex h-full min-h-0 flex-col bg-[#0d0f12]">
+      <div className="flex h-8 items-center justify-between border-b border-[#1e2530] bg-[#0a0c0f] px-3 shrink-0">
+        <div className="flex items-center gap-2 text-[11px] text-[#4a5568]">
+          <Columns2 size={12} className="text-[#3b82f6]" />
+          <span className="font-semibold uppercase tracking-wider text-[#cdd6f0]">Editor Workspace</span>
+          <span className="rounded border border-[#1e2530] bg-[#131619] px-1.5 py-0.5 text-[10px] uppercase tracking-wider">
+            {splitViewEnabled ? "Split" : "Single"}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => openTab({ name: "untitled", content: "", path: null })}
+            className="toolbar-button h-6 px-2 text-[10px]"
+            title="New file (Ctrl+N)"
+          >
+            <Plus size={11} /> New
+          </button>
+          <button onClick={toggleSplitView} className="toolbar-button h-6 px-2 text-[10px]" title="Toggle split editor panes">
+            <Columns2 size={11} /> {splitViewEnabled ? "Merge" : "Split"}
+          </button>
+        </div>
+      </div>
+
+      <div className="min-h-0 flex-1 overflow-hidden">
+        {splitViewEnabled ? (
+          <PanelGroup
+            orientation="horizontal"
+            className="h-full w-full"
+            defaultLayout={{
+              "primary-editor-pane": splitLayout[0],
+              "secondary-editor-pane": splitLayout[1],
+            }}
+            onLayoutChange={(layout) => {
+              const primary = layout["primary-editor-pane"];
+              const secondary = layout["secondary-editor-pane"];
+              if (typeof primary === "number" && typeof secondary === "number") {
+                setSplitLayout([primary, secondary]);
+              }
+            }}
+          >
+            <Panel id="primary-editor-pane" minSize={15} defaultSize={splitLayout[0]}>
+              <EditorPaneView paneId="primary" />
+            </Panel>
+            <PanelResizeHandle className="w-1.5 cursor-col-resize bg-transparent transition-colors hover:bg-[#1c3a5e]/60" />
+            <Panel id="secondary-editor-pane" minSize={15} defaultSize={splitLayout[1]}>
+              <EditorPaneView paneId="secondary" />
+            </Panel>
+          </PanelGroup>
+        ) : (
+          <EditorPaneView paneId="primary" />
+        )}
+      </div>
     </div>
   );
 }

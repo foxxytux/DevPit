@@ -13,7 +13,10 @@ Follow the existing code style: TypeScript uses 2-space indentation, double quot
 Backend tests currently live beside Rust code in `src-tauri/src/lib.rs` and use standard `#[test]` functions. Add focused unit tests for parser, state, or command helpers when backend behavior changes. There is no frontend test runner configured yet, so UI changes must at least pass `pnpm build` and a manual `pnpm tauri dev` smoke check.
 
 ## Commit & Pull Request Guidelines
-This checkout does not include `.git`, so local history could not be inspected. For new work, follow the repository’s required Lore commit format: an intent-first subject line, a short rationale body, then trailers such as `Constraint:`, `Rejected:`, `Confidence:`, `Scope-risk:`, and `Tested:`. Keep pull requests small, describe user-visible impact, list verification performed, and include screenshots for layout or interaction changes.
+This checkout includes `.git`, so local history can be inspected when useful. For new work, follow the repository’s required Lore commit format: an intent-first subject line, a short rationale body, then trailers such as `Constraint:`, `Rejected:`, `Confidence:`, `Scope-risk:`, and `Tested:`. Keep pull requests small, describe user-visible impact, list verification performed, and include screenshots for layout or interaction changes.
+
+## Wayland / Hyprland Notes
+Avoid Tauri webview zoom or CSS-scale hacks for UI sizing on Wayland. They can desync pointer coordinates and break clicks/dragging under compositors like Hyprland. Prefer layout/density changes inside the app shell, and smoke-test interactive changes with `pnpm tauri dev` on the target desktop environment.
 
 ## Security & Configuration Tips
 Do not commit secrets, tokens, or host-specific data. DevPit stores runtime config such as SSH hosts, integrations, and workspace state under `~/.config/devpit/`; treat those files as local-only data.

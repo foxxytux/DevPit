@@ -8,14 +8,24 @@ const MIN_RIGHT_SIDEBAR_WIDTH = 280;
 const MAX_RIGHT_SIDEBAR_WIDTH = 720;
 const MIN_EXPLORER_HEIGHT = 180;
 
+const getViewportWidthLimit = () => {
+  if (typeof window === "undefined") return MAX_RIGHT_SIDEBAR_WIDTH;
+  return Math.max(MIN_RIGHT_SIDEBAR_WIDTH, Math.round(window.innerWidth * 0.42));
+};
+
+const getViewportHeightLimit = () => {
+  if (typeof window === "undefined") return Number.POSITIVE_INFINITY;
+  return Math.max(MIN_EXPLORER_HEIGHT, Math.round((window.innerHeight - 140) * 0.7));
+};
+
 const clampZoom = (zoomLevel: number) =>
   Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Number(zoomLevel.toFixed(2))));
 
 const clampRightSidebarWidth = (width: number) =>
-  Math.min(MAX_RIGHT_SIDEBAR_WIDTH, Math.max(MIN_RIGHT_SIDEBAR_WIDTH, Math.round(width)));
+  Math.min(MAX_RIGHT_SIDEBAR_WIDTH, getViewportWidthLimit(), Math.max(MIN_RIGHT_SIDEBAR_WIDTH, Math.round(width)));
 
 const clampExplorerHeight = (height: number) =>
-  Math.max(MIN_EXPLORER_HEIGHT, Math.round(height));
+  Math.min(getViewportHeightLimit(), Math.max(MIN_EXPLORER_HEIGHT, Math.round(height)));
 
 interface UIState {
   activeView: ViewId;

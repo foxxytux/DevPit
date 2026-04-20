@@ -266,9 +266,9 @@ export default function RightSidebar() {
   return (
     <aside className="flex h-full shrink-0 border-l border-[var(--vp-border)] bg-[var(--vp-panel)]">
       {rightSidebarOpen && (
-        <>
+        <div className="sidebar-entrance flex h-full">
           <div
-            className="w-1 cursor-col-resize bg-transparent hover:bg-[var(--vp-accent-soft)]"
+            className="w-1 cursor-col-resize bg-transparent transition-colors hover:bg-[var(--vp-accent-soft)]"
             onMouseDown={() => setIsResizingWidth(true)}
             title="Resize sidebar"
           />
@@ -317,7 +317,7 @@ export default function RightSidebar() {
 
               {bothSectionsOpen && (
                 <div
-                  className="h-1 cursor-row-resize bg-transparent hover:bg-[var(--vp-accent-soft)]"
+                  className="h-1 cursor-row-resize bg-transparent transition-colors hover:bg-[var(--vp-accent-soft)]"
                   onMouseDown={() => setIsResizingHeight(true)}
                   title="Resize sections"
                 />
@@ -344,14 +344,14 @@ export default function RightSidebar() {
               )}
             </div>
           </div>
-        </>
+        </div>
       )}
 
-      <div className="flex h-full w-11 flex-col items-center gap-2 bg-[var(--vp-sidebar)] px-1 py-2">
+      <div className="flex h-full w-[clamp(2.75rem,3.4vw,3.25rem)] flex-col items-center gap-2 bg-[var(--vp-sidebar)] px-1 py-2">
         <button
           onClick={toggleRightSidebar}
           className={cn(
-            "flex h-9 w-9 items-center justify-center rounded-xl border border-transparent text-[var(--vp-text-muted)] transition-colors hover:bg-[var(--vp-surface-elevated)] hover:text-[var(--vp-text-primary)]",
+            "flex h-9 w-9 items-center justify-center rounded-xl border border-transparent text-[var(--vp-text-muted)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--vp-surface-elevated)] hover:text-[var(--vp-text-primary)]",
             rightSidebarOpen && "bg-[var(--vp-surface-elevated)] text-[var(--vp-accent)]"
           )}
           title={rightSidebarOpen ? "Hide right sidebar" : "Show right sidebar"}
@@ -361,7 +361,7 @@ export default function RightSidebar() {
         <button
           onClick={toggleRightSidebarExplorer}
           className={cn(
-            "flex h-9 w-9 items-center justify-center rounded-xl border border-transparent text-[var(--vp-text-muted)] transition-colors hover:bg-[var(--vp-surface-elevated)] hover:text-[var(--vp-text-primary)]",
+            "flex h-9 w-9 items-center justify-center rounded-xl border border-transparent text-[var(--vp-text-muted)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--vp-surface-elevated)] hover:text-[var(--vp-text-primary)]",
             rightSidebarExplorerOpen && "bg-[var(--vp-surface-elevated)] text-[var(--vp-accent)]"
           )}
           title={rightSidebarExplorerOpen ? "Collapse explorer" : "Expand explorer"}
@@ -371,7 +371,7 @@ export default function RightSidebar() {
         <button
           onClick={toggleRightSidebarTerminal}
           className={cn(
-            "flex h-9 w-9 items-center justify-center rounded-xl border border-transparent text-[var(--vp-text-muted)] transition-colors hover:bg-[var(--vp-surface-elevated)] hover:text-[var(--vp-text-primary)]",
+            "flex h-9 w-9 items-center justify-center rounded-xl border border-transparent text-[var(--vp-text-muted)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--vp-surface-elevated)] hover:text-[var(--vp-text-primary)]",
             rightSidebarTerminalOpen && "bg-[var(--vp-surface-elevated)] text-[var(--vp-accent)]"
           )}
           title={rightSidebarTerminalOpen ? "Collapse terminal" : "Expand terminal"}

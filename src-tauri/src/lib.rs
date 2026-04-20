@@ -80,11 +80,31 @@ pub struct JenkinsIntegration {
     pub token: String,
 }
 
+fn default_editor_split_view_enabled() -> bool {
+    false
+}
+
+fn default_editor_active_pane() -> String {
+    "primary".to_string()
+}
+
+fn default_editor_split_layout() -> [f64; 2] {
+    [50.0, 50.0]
+}
+
 #[derive(Serialize, Deserialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct WorkspaceEditorState {
     pub tabs: Vec<WorkspaceEditorTab>,
     pub active_tab_id: Option<String>,
+    #[serde(default = "default_editor_split_view_enabled")]
+    pub split_view_enabled: bool,
+    #[serde(default = "default_editor_active_pane")]
+    pub active_pane: String,
+    pub primary_pane_tab_id: Option<String>,
+    pub secondary_pane_tab_id: Option<String>,
+    #[serde(default = "default_editor_split_layout")]
+    pub split_layout: [f64; 2],
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]

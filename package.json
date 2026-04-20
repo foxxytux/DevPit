@@ -8,7 +8,11 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "tauri": "tauri",
-    "test": "cargo test --manifest-path src-tauri/Cargo.toml"
+    "test": "cargo test --manifest-path src-tauri/Cargo.toml",
+    "package:deb": "bash scripts/package-linux-deb.sh",
+    "package:arch": "bash scripts/package-arch.sh",
+    "package:macos:arm64": "bash scripts/package-macos-arm64.sh",
+    "package:windows": "powershell -ExecutionPolicy Bypass -File scripts/package-windows-exe.ps1"
   },
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",

@@ -53,7 +53,8 @@ Think: **VS Code for DevOps**, but purpose-built for operators.
 |------------------|---------------------------|
 | `Ctrl+Shift+P`   | Command Palette           |
 | `Ctrl+\``        | Toggle terminal panel     |
-| `Ctrl+1`–`Ctrl+0`| Switch views              |
+| `Ctrl+Backslash` | Toggle split editor panes |
+| `Ctrl+1`–`Ctrl+9`| Switch views              |
 | `Ctrl+N`         | New file                  |
 | `Ctrl+B`         | Toggle sidebar            |
 
@@ -111,6 +112,8 @@ pnpm tauri dev
 pnpm tauri build
 ```
 
+Packaging and install instructions live in [docs/packaging.md](docs/packaging.md).
+
 ---
 
 ## Design Principles
@@ -125,18 +128,26 @@ pnpm tauri build
 
 ## Roadmap
 
-- [ ] Real PTY terminal via Tauri + portable-pty
-- [ ] Live SSH connections via ssh2-rs
-- [ ] Real Docker daemon API integration
-- [ ] Real systemd DBus integration
-- [ ] Real metrics via /proc + sysinfo crate
-- [ ] Plugin system for custom views
-- [ ] GitHub Actions + GitLab CI API integration
-- [ ] Split editor panes
+A number of the original roadmap items have already shipped in the current build:
+
+- [x] Real PTY terminal via Tauri + portable-pty
+- [x] Live SSH sessions via the system `ssh` client
+- [x] Real Docker container/image management
+- [x] Real systemd service management via the system `systemctl` CLI
+- [x] Real metrics via `sysinfo`
+- [x] GitHub Actions, GitLab CI, and Jenkins pipeline integrations
+- [x] Workspace save/load for layouts, open tabs, and file browser state
+- [x] Split editor panes with dynamic resizable layouts
+
+Still planned:
+
+- [ ] Switch SSH sessions from the system `ssh` client to `ssh2-rs`
+- [ ] Move systemd control to DBus integration
+- [ ] Add a plugin system for custom views
 - [ ] Proxmox API integration
-- [ ] Kubernetes kubectl integration
+- [ ] Kubernetes `kubectl` integration
 - [ ] UFW / fail2ban management panels
-- [ ] Workspace save/load (layouts, open tabs, sessions)
+
 
 ---
 

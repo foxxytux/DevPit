@@ -15,8 +15,8 @@
         "title": "DevPit",
         "width": 1400,
         "height": 900,
-        "minWidth": 1100,
-        "minHeight": 700,
+        "minWidth": 920,
+        "minHeight": 620,
         "decorations": true,
         "resizable": true,
         "center": true

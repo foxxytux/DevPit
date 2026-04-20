@@ -38,6 +38,11 @@ export interface WorkspaceState {
   editor: {
     tabs: EditorTab[];
     activeTabId: string | null;
+    splitViewEnabled: boolean;
+    activePane: "primary" | "secondary";
+    primaryPaneTabId: string | null;
+    secondaryPaneTabId: string | null;
+    splitLayout: [number, number];
   };
   ui: {
     activeView: ViewId;

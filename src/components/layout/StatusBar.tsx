@@ -1,17 +1,13 @@
 import React from "react";
 import { useUIStore } from "@/store/uiStore";
 import { useSSHStore } from "@/store/sshStore";
-import { GitBranch, ZoomIn } from "lucide-react";
+import { GitBranch } from "lucide-react";
 
 export default function StatusBar() {
   const {
     bottomPanelOpen,
     setBottomPanelTab,
     setBottomPanelOpen,
-    zoomLevel,
-    increaseZoom,
-    decreaseZoom,
-    resetZoom,
   } = useUIStore();
   const { hosts, activeHostId } = useSSHStore();
   const activeHost = hosts.find((host) => host.id === activeHostId) ?? null;
@@ -37,13 +33,7 @@ export default function StatusBar() {
         </span>
         <span className="text-[10px] text-[var(--vp-statusbar-text)]/85">{hosts.length} hosts</span>
         <span className="text-[10px] text-[var(--vp-statusbar-text)]/85">UTF-8</span>
-        <div className="inline-flex items-center overflow-hidden rounded border border-white/15 bg-black/10">
-          <button onClick={decreaseZoom} className="status-zoom-button" title="Zoom out">−</button>
-          <button onClick={resetZoom} className="status-zoom-button min-w-[58px] justify-center" title="Reset zoom">
-            <ZoomIn size={10} /> {Math.round(zoomLevel * 100)}%
-          </button>
-          <button onClick={increaseZoom} className="status-zoom-button" title="Zoom in">+</button>
-        </div>
+        <span className="text-[10px] text-[var(--vp-statusbar-text)]/85">Scale locked</span>
       </div>
     </div>
   );

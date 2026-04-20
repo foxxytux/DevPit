@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Code2,
   TerminalSquare,
@@ -10,9 +10,7 @@ import {
   Activity,
   GitBranch,
   Command,
-  ZoomIn,
 } from "lucide-react";
-import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { useUIStore } from "@/store/uiStore";
 import { useEditorStore } from "@/store/editorStore";
 import { useFileBrowserStore } from "@/store/fileBrowserStore";
@@ -61,29 +59,32 @@ function ViewPanel() {
   }
 }
 
+function AnimatedViewPanel() {
+  const { activeView } = useUIStore();
+
+  return (
+    <div key={activeView} className="panel-entrance h-full">
+      <ViewPanel />
+    </div>
+  );
+}
+
 function PanelHeader() {
-  const { activeView, zoomLevel, increaseZoom, decreaseZoom, resetZoom, setCommandPaletteOpen } = useUIStore();
+  const { activeView, setCommandPaletteOpen } = useUIStore();
   const meta = VIEW_META[activeView];
 
   return (
-    <div className="flex h-8 items-center justify-between border-b border-[var(--vp-border)] bg-[var(--vp-titlebar)] px-4 shrink-0">
-      <div className="flex items-center gap-2 min-w-0 text-[11px]">
+    <div className="flex h-[clamp(2.25rem,3vw,2.5rem)] items-center justify-between gap-3 border-b border-[var(--vp-border)] bg-[var(--vp-titlebar)] px-[clamp(0.75rem,1vw,1rem)] shrink-0">
+      <div className="flex min-w-0 items-center gap-2 text-[11px]">
         <span className="text-[var(--vp-text-muted)]">{meta.icon}</span>
         <span className="font-semibold text-[var(--vp-text-primary)] uppercase tracking-wider">{meta.title}</span>
       </div>
 
-      <div className="flex items-center gap-1.5 shrink-0">
+      <div className="flex items-center gap-1.5 shrink-0 overflow-hidden">
         <button onClick={() => setCommandPaletteOpen(true)} className="toolbar-button h-6 px-2 text-[10px]" title="Command palette">
           <Command size={11} />
           Palette
         </button>
-        <div className="inline-flex items-center rounded border border-[var(--vp-border)] bg-[var(--vp-surface)]">
-          <button onClick={decreaseZoom} className="toolbar-button h-6 px-2" title="Zoom out">−</button>
-          <button onClick={resetZoom} className="toolbar-button h-6 min-w-[56px] px-2 text-[10px]" title="Reset zoom">
-            <ZoomIn size={10} /> {Math.round(zoomLevel * 100)}%
-          </button>
-          <button onClick={increaseZoom} className="toolbar-button h-6 px-2" title="Zoom in">+</button>
-        </div>
         <span className="text-[10px] text-[var(--vp-text-muted)]">{meta.shortcut}</span>
       </div>
     </div>
@@ -91,16 +92,26 @@ function PanelHeader() {
 }
 
 export default function App() {
-  const { zoomLevel, setCommandPaletteOpen, setActiveView, rightSidebarOpen } = useUIStore();
+  const { setCommandPaletteOpen, setActiveView } = useUIStore();
+  const [appReady, setAppReady] = useState(false);
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => setAppReady(true));
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       const ctrl = e.ctrlKey || e.metaKey;
-      const { increaseZoom, decreaseZoom, resetZoom } = useUIStore.getState();
 
       if (ctrl && e.shiftKey && e.key === "P") {
         e.preventDefault();
         setCommandPaletteOpen(true);
+        return;
+      }
+      if (ctrl && e.key === "\\") {
+        e.preventDefault();
+        useEditorStore.getState().toggleSplitView();
         return;
       }
       if (ctrl && !e.shiftKey) {
@@ -113,20 +124,6 @@ export default function App() {
           setActiveView(viewMap[e.key]);
           return;
         }
-      }
-      if (ctrl && (e.key === "=" || e.key === "+")) {
-        e.preventDefault();
-        increaseZoom();
-        return;
-      }
-      if (ctrl && e.key === "-") {
-        e.preventDefault();
-        decreaseZoom();
-        return;
-      }
-      if (ctrl && e.key === "0") {
-        e.preventDefault();
-        resetZoom();
       }
     };
 
@@ -148,6 +145,11 @@ export default function App() {
       editor: {
         tabs: editorStore.getState().tabs,
         activeTabId: editorStore.getState().activeTabId,
+        splitViewEnabled: editorStore.getState().splitViewEnabled,
+        activePane: editorStore.getState().activePane,
+        primaryPaneTabId: editorStore.getState().primaryPaneTabId,
+        secondaryPaneTabId: editorStore.getState().secondaryPaneTabId,
+        splitLayout: editorStore.getState().splitLayout,
       },
       ui: {
         activeView: uiStore.getState().activeView,
@@ -163,7 +165,7 @@ export default function App() {
         rightSidebarWidth: uiStore.getState().rightSidebarWidth,
         rightSidebarExplorerHeight: uiStore.getState().rightSidebarExplorerHeight,
         editorDiagnosticsOpen: uiStore.getState().editorDiagnosticsOpen,
-        zoomLevel: uiStore.getState().zoomLevel,
+        zoomLevel: 1,
       },
       fileBrowser: {
         mode: fileBrowserStore.getState().mode,
@@ -187,14 +189,14 @@ export default function App() {
       try {
         const state = await backend.loadWorkspaceState();
         if (disposed) return;
-        useEditorStore.getState().hydrate(state?.editor ?? { tabs: [], activeTabId: null });
+        useEditorStore.getState().hydrate(state?.editor ?? { tabs: [], activeTabId: null, splitViewEnabled: false, activePane: "primary", primaryPaneTabId: null, secondaryPaneTabId: null, splitLayout: [50, 50] });
         useUIStore.getState().hydrate(state?.ui ?? {});
         useFileBrowserStore.getState().hydrate(state?.fileBrowser ?? {});
         useSSHStore.getState().hydrateActiveHost(state?.ui?.activeHostId ?? null);
       } catch (error) {
         console.error("Failed to load workspace state", error);
         if (disposed) return;
-        useEditorStore.getState().hydrate({ tabs: [], activeTabId: null });
+        useEditorStore.getState().hydrate({ tabs: [], activeTabId: null, splitViewEnabled: false, activePane: "primary", primaryPaneTabId: null, secondaryPaneTabId: null, splitLayout: [50, 50] });
         useUIStore.getState().hydrate({});
         useFileBrowserStore.getState().hydrate({});
         useSSHStore.getState().hydrateActiveHost(null);
@@ -219,15 +221,12 @@ export default function App() {
     };
   }, []);
 
-  useEffect(() => {
-    document.documentElement.style.setProperty("--app-zoom", String(zoomLevel));
-    void getCurrentWebview().setZoom(zoomLevel).catch((error) => {
-      console.error("Failed to apply webview zoom", error);
-    });
-  }, [zoomLevel]);
 
   return (
-    <div className="app-shell flex h-screen flex-col overflow-hidden bg-[var(--vp-bg)] text-[var(--vp-text-primary)]">
+    <div
+      className="app-shell relative flex h-screen min-h-[100dvh] flex-col overflow-hidden bg-[var(--vp-bg)] text-[var(--vp-text-primary)]"
+      data-app-ready={appReady}
+    >
       <div className="flex min-h-0 flex-1 overflow-hidden">
         <ActivityBar />
         <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-[var(--vp-bg)]">
@@ -235,7 +234,7 @@ export default function App() {
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
             <div className="flex min-h-0 flex-1 overflow-hidden">
               <div className="min-w-0 flex-1 overflow-hidden">
-                <ViewPanel />
+                <AnimatedViewPanel />
               </div>
               <RightSidebar />
             </div>

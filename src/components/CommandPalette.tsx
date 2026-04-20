@@ -15,9 +15,7 @@ import {
   Search,
   ArrowRight,
   File,
-  ZoomIn,
-  ZoomOut,
-  RotateCcw,
+  Columns2,
 } from "lucide-react";
 
 interface CommandItem {
@@ -35,16 +33,13 @@ export default function CommandPalette() {
     commandPaletteOpen,
     setCommandPaletteOpen,
     setActiveView,
-    increaseZoom,
-    decreaseZoom,
-    resetZoom,
     rightSidebarOpen,
     toggleRightSidebar,
     toggleRightSidebarExplorer,
     toggleRightSidebarTerminal,
     toggleEditorDiagnostics,
   } = useUIStore();
-  const { openTab } = useEditorStore();
+  const { openTab, toggleSplitView } = useEditorStore();
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -60,13 +55,11 @@ export default function CommandPalette() {
     { id: "view-metrics", label: "View: Metrics", description: "Show live host metrics", icon: <Activity size={13} />, shortcut: "Ctrl+8", category: "Navigate", action: () => { setActiveView("metrics"); setCommandPaletteOpen(false); } },
     { id: "view-pipelines", label: "View: Automation", description: "Inspect connected CI providers", icon: <GitBranch size={13} />, shortcut: "Ctrl+9", category: "Navigate", action: () => { setActiveView("pipelines"); setCommandPaletteOpen(false); } },
     { id: "file-new", label: "File: New Untitled File", description: "Create a new scratch editor tab", icon: <File size={13} />, shortcut: "Ctrl+N", category: "Editor", action: () => { openTab({ name: "untitled", content: "", path: null }); setActiveView("editor"); setCommandPaletteOpen(false); } },
+    { id: "editor-split-toggle", label: "Editor: Toggle Split Panes", description: "Show two editor panes side by side", icon: <Columns2 size={13} />, shortcut: "Ctrl+\\", category: "Editor", action: () => { toggleSplitView(); setActiveView("editor"); setCommandPaletteOpen(false); } },
     { id: "sidebar-toggle", label: rightSidebarOpen ? "Window: Hide Right Sidebar" : "Window: Show Right Sidebar", description: "Toggle the local explorer and terminal sidebar", icon: <Terminal size={13} />, category: "Window", action: () => { toggleRightSidebar(); setCommandPaletteOpen(false); } },
     { id: "sidebar-explorer-toggle", label: "Window: Toggle Sidebar Explorer", description: "Collapse or expand the local file explorer", icon: <FolderOpen size={13} />, category: "Window", action: () => { toggleRightSidebarExplorer(); setCommandPaletteOpen(false); } },
     { id: "sidebar-terminal-toggle", label: "Window: Toggle Sidebar Terminal", description: "Collapse or expand the local terminal", icon: <Terminal size={13} />, category: "Window", action: () => { toggleRightSidebarTerminal(); setCommandPaletteOpen(false); } },
     { id: "diagnostics-toggle", label: "Window: Toggle Diagnostics Bar", description: "Show or hide the editor diagnostics bar", icon: <ScrollText size={13} />, category: "Window", action: () => { toggleEditorDiagnostics(); setCommandPaletteOpen(false); } },
-    { id: "zoom-in", label: "Window: Zoom In", description: "Increase the persistent app zoom level", icon: <ZoomIn size={13} />, shortcut: "Ctrl+=", category: "Window", action: () => { increaseZoom(); setCommandPaletteOpen(false); } },
-    { id: "zoom-out", label: "Window: Zoom Out", description: "Decrease the persistent app zoom level", icon: <ZoomOut size={13} />, shortcut: "Ctrl+-", category: "Window", action: () => { decreaseZoom(); setCommandPaletteOpen(false); } },
-    { id: "zoom-reset", label: "Window: Reset Zoom", description: "Return the app zoom to 100%", icon: <RotateCcw size={13} />, shortcut: "Ctrl+0", category: "Window", action: () => { resetZoom(); setCommandPaletteOpen(false); } },
   ];
 
   const filtered = query
